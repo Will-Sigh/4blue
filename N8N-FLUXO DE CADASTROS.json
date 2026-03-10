@@ -1,0 +1,1440 @@
+{
+  "name": "N8N-FLUXO DE CADASTROS",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4702a0e2-5dd7-4370-a6db-2394763082ee",
+              "name": "Nome",
+              "value": "={{ (() => {\n  const nome = ($('Webhook').item.json.body.Nome || '').trim().replace(/\\s+/g, ' ');\n  if (!nome) return false;\n\n  return nome\n    .toLowerCase()\n    .split(' ')\n    .map(n => n.charAt(0).toUpperCase() + n.slice(1))\n    .join(' ');\n})() }}",
+              "type": "string"
+            },
+            {
+              "id": "c722f867-cc04-4d60-8f01-e5446d6a585d",
+              "name": "Email",
+              "value": "={{ /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(($('Webhook').item.json.body.Email || '').toLowerCase().trim())\n  ? ($('Webhook').item.json.body.Email || '').toLowerCase().trim()\n  : false\n}} ",
+              "type": "string"
+            },
+            {
+              "id": "76a58477-db7e-4ff5-aeac-de73d71d45d8",
+              "name": "Data_Nascimento",
+              "value": "={{ (() => {\n  const data = ($('Webhook').item.json.body.Data_Nascimento || '').trim();\n\n  if (!/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(data)) return false;\n\n  const [dia, mes, ano] = data.split('/').map(Number);\n  const dt = new Date(ano, mes - 1, dia);\n\n  const dataValida =\n    dt.getFullYear() === ano &&\n    dt.getMonth() === mes - 1 &&\n    dt.getDate() === dia;\n\n  if (!dataValida) return false;\n\n  return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;\n})() }}",
+              "type": "string"
+            },
+            {
+              "id": "2a6d2d8d-d62a-4da7-8b48-34d19c998a6b",
+              "name": "Telefone",
+              "value": "={{ /^\\d{10,11}$/.test((($('Webhook').item.json.body.Telefone || '').trim().replace(/\\D/g, '')))\n  ? (($('Webhook').item.json.body.Telefone || '').trim().replace(/\\D/g, ''))\n  : false\n}}",
+              "type": "string"
+            },
+            {
+              "id": "69ab03bc-d6af-4147-85aa-92a413fa505c",
+              "name": "Curso",
+              "value": "={{ \n(() => {\n  const curso = ($('Webhook').item.json.body.Curso || '').trim();\n  return ['tech','business'].includes(curso.toLowerCase()) ? curso.toLowerCase() : false;\n})()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -352,
+        480
+      ],
+      "id": "5d0767b5-be7e-4856-b1f4-99e7262a7843",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4130c05a-f45d-4681-a8b9-89967d738789",
+              "leftValue": "={{ $json }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        480
+      ],
+      "id": "1e8cadff-1d74-470c-a243-376f9927721e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Curso }}",
+                    "rightValue": "tech",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6c30e160-0e80-4cc0-bfae-a1f4aca56524"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Tech"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "23aeb51c-19fa-47b8-82cb-c04cbc8726a7",
+                    "leftValue": "={{ $json.Curso }}",
+                    "rightValue": "business",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Business"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0d1db8a8-4914-4634-b032-239f43e914a5",
+                    "leftValue": "={{ $json.Curso }}",
+                    "rightValue": "false",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Error curso"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        128,
+        560
+      ],
+      "id": "9e932222-6113-44e6-a055-f0931ec7ac25",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01968739-6682-4be1-94a6-cb211d4e2b40",
+              "leftValue": "={{ $json.toJsonString() }}",
+              "rightValue": "={{ $('Switch').item.json.Email }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        288
+      ],
+      "id": "a1c632f9-c0f0-4e2c-8f09-ee6e8f3273dd",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01968739-6682-4be1-94a6-cb211d4e2b40",
+              "leftValue": "={{ $json.toJsonString() }}",
+              "rightValue": "={{ $('Switch').item.json.Email }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        832
+      ],
+      "id": "aed5398e-28f3-4825-a327-c91785a80d28",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "lGDF0mh0qJMHAklq",
+          "mode": "list",
+          "cachedResultName": "matriculas_biz",
+          "cachedResultUrl": "/projects/A7WWpb2Mkr9fd64I/datatables/lGDF0mh0qJMHAklq"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "=Email",
+              "keyValue": "={{ $json.Email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        416,
+        656
+      ],
+      "id": "dbd5bd4e-eb9c-459b-9bbe-2ba361a3fd5a",
+      "name": "Get_Consulta_Biz",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "9yhqpSt8ZCtqnxbo",
+          "mode": "list",
+          "cachedResultName": "matriculas_tech",
+          "cachedResultUrl": "/projects/A7WWpb2Mkr9fd64I/datatables/9yhqpSt8ZCtqnxbo"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "=Email",
+              "keyValue": "={{ $json.Email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        416,
+        496
+      ],
+      "id": "30cd667a-d435-4ecd-8e26-55c47b0b84f9",
+      "name": "Get_Consulta_tech",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "9yhqpSt8ZCtqnxbo",
+          "mode": "list",
+          "cachedResultName": "matriculas_tech",
+          "cachedResultUrl": "/projects/A7WWpb2Mkr9fd64I/datatables/9yhqpSt8ZCtqnxbo"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $('Switch').item.json.Nome }}",
+            "Email": "={{ $('Switch').item.json.Email }}",
+            "Data_Nascimento": "={{ $('Switch').item.json.Data_Nascimento }}",
+            "Telefone": "={{ $('Switch').item.json.Telefone }}",
+            "Curso": "={{ ($('Switch').item.json.Curso || '').toLowerCase() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Data_Nascimento",
+              "displayName": "Data_Nascimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        304
+      ],
+      "id": "fd093aa6-5d9b-4620-beca-aa7a12383402",
+      "name": "SetData_tech",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "lGDF0mh0qJMHAklq",
+          "mode": "list",
+          "cachedResultName": "matriculas_biz",
+          "cachedResultUrl": "/projects/A7WWpb2Mkr9fd64I/datatables/lGDF0mh0qJMHAklq"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $('Switch').item.json.Nome }}",
+            "Email": "={{ $('Switch').item.json.Email }}",
+            "Data_Nascimento": "={{ $('Switch').item.json.Data_Nascimento }}",
+            "Telefone": "={{ $('Switch').item.json.Telefone }}",
+            "Curso": "={{ ($('Switch').item.json.Curso || '').toLowerCase() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Data_Nascimento",
+              "displayName": "Data_Nascimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        848
+      ],
+      "id": "7180af23-1928-4b90-8212-90c90072164b",
+      "name": "SetData_biz",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Falha ao consultar matrícula.\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        560
+      ],
+      "id": "5df00ba4-c301-464c-98fd-886f4406e5ad",
+      "name": "Res_code_error1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Aluno já matriculado.\",\n  \"details\": \"Já existe uma matrícula para este e-mail neste curso.\"\n}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        560
+      ],
+      "id": "fc1a2760-b062-42af-bedf-62f77e170590",
+      "name": "Res_code_conflict"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={\n  \"status\": \"error\",\n  \"message\": \"Falha ao salvar a matrícula no banco de dados.\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1872,
+        576
+      ],
+      "id": "2abce14e-b8b5-47f1-bf46-f7a8e670cd37",
+      "name": "Res_code_error2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Fluxo de cadastro iniciado - {{$now.toString()}}\",\n\"number\":\"{{$json.number}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -656,
+        480
+      ],
+      "id": "d1db6306-999f-417c-a6e5-cb57d9e3d30e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Dados invalidos - Fluxo interrompido - {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        160,
+        208
+      ],
+      "id": "4ee2dc37-c1bc-483d-9d4f-94c9819f0ee4",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Curso inválido ou não informado.\",\n  \"details\": \"Os valores aceitos são: Tech ou Business.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        848
+      ],
+      "id": "b50bba5a-88fc-4e24-893b-7b662d75677a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Erro ao inserir dados na tabela - {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1696,
+        576
+      ],
+      "id": "6f01612b-6f26-4109-bf00-b307b1d0b010",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Erro no fluxo - Curso invalido - {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -304,
+        848
+      ],
+      "id": "d48ef186-825d-4426-b46d-ae0ff8b66a90",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Email enviado, fim do fluxo - {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2848,
+        464
+      ],
+      "id": "0f40ca0d-1d64-4dae-b807-b4c427ec7926",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Falha ao comunicar aluno- {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2848,
+        752
+      ],
+      "id": "eaabafd9-588f-48b3-a8d9-4550e2a9768f",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"message\": \"Matrícula realizada com sucesso.\",\n  \"data\": {\n    \"nome\": \"{{ $('Webhook').item.json.body.Nome }}\",\n    \"email\": \"{{ $('Webhook').item.json.body.Email }}\",\n    \"curso\": \"{{ $('Webhook').item.json.body.Curso }}\"\n  }\n}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3056,
+        464
+      ],
+      "id": "6f71ebff-91f0-4d35-a419-a22b8c4a25cd",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Matrícula salva, mas ocorreu uma falha ao enviar o e-mail de boas-vindas.\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3056,
+        752
+      ],
+      "id": "fa387ea0-e40b-457f-ab75-b28280d7a3dc",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Bem vindo a bordo {{$json.Nome}}!",
+        "message": "=<html>\n  <body style=\"font-family: Arial, sans-serif; background:#f5f5f5; padding:30px;\">\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n      <tr>\n        <td align=\"center\">\n          <table width=\"500\" style=\"background:#ffffff; border-radius:8px; padding:30px;\">\n            \n            <tr>\n              <td align=\"center\" style=\"font-size:22px; font-weight:bold; color:#333;\">\n                🎓 Matrícula Confirmada\n              </td>\n            </tr>\n\n            <tr>\n              <td style=\"padding-top:20px; font-size:16px; color:#444;\">\n                Olá <strong>{{ $('Webhook').item.json.body.Nome }}</strong>,\n              </td>\n            </tr>\n\n            <tr>\n              <td style=\"padding-top:10px; font-size:16px; color:#444;\">\n                Sua matrícula no curso \n                <strong>{{ $('Webhook').item.json.body.Curso }}</strong> \n                foi recebida com sucesso.\n              </td>\n            </tr>\n\n            <tr>\n              <td style=\"padding-top:20px; font-size:15px; color:#666;\">\n                Em breve você receberá mais informações sobre acesso à plataforma e início das aulas.\n              </td>\n            </tr>\n\n            <tr>\n              <td align=\"center\" style=\"padding-top:30px;\">\n                <a href=\"#\" style=\"background:#4CAF50; color:white; padding:12px 25px; text-decoration:none; border-radius:5px; font-size:15px;\">\n                  Acessar plataforma\n                </a>\n              </td>\n            </tr>\n\n            <tr>\n              <td style=\"padding-top:30px; font-size:13px; color:#999; text-align:center;\">\n                Este é um e-mail automático. Não responda esta mensagem.\n              </td>\n            </tr>\n\n          </table>\n        </td>\n      </tr>\n    </table>\n  </body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2480,
+        576
+      ],
+      "id": "e2feaf8b-95bd-4fb1-b9fe-d9ea63e9c613",
+      "name": "Send a message",
+      "webhookId": "6dcd9b73-2e07-4b91-b546-7eb0241fbb10",
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Dados de entrada inválidos.\",\n  \"details\": \"Verifique nome, e-mail, data de nascimento, telefone e curso.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        208
+      ],
+      "id": "2c37c32b-58fb-417f-9b6e-d22a05f951d1",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/28cc90c9-92f9-459d-9c16-a9270b54dfba",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $('Webhook').item.json.body.Email }}\",\n  \"subject\": \"Bem vindo a bordo {{ $('Webhook').item.json.body.Nome }}\",\n  \"body\": \"Olá {{ $('Webhook').item.json.body.Nome }}, sua matrícula no curso {{ $('Webhook').item.json.body.Curso }} foi recebida com sucesso!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2416,
+        272
+      ],
+      "id": "8d916933-1442-4b65-bb93-7491b10a8201",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Erro ao consultar dados na tabela - {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        560
+      ],
+      "id": "34f65a98-0df5-49fb-beb9-2fe1ca4baa4f",
+      "name": "HTTP Request8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Erro: Aluno já matriculado - {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1200,
+        560
+      ],
+      "id": "d960fe0b-c3c4-4360-818a-623c27df773f",
+      "name": "HTTP Request9"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        288
+      ],
+      "id": "f4240375-51e7-466e-acb2-eb1b47ac58c8",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        832
+      ],
+      "id": "165be55c-5ef8-4574-b294-ffa060d9e49f",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cadastro",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -976,
+        480
+      ],
+      "id": "9a2a8b2f-c511-487b-941a-a7911cde8869",
+      "name": "Webhook",
+      "webhookId": "16a45d08-b566-481f-8af5-b6952b8b46ef"
+    },
+    {
+      "parameters": {
+        "content": "### Msg de monitoramento\nPara uma melhor experiencia, adicionei um nó que faz a comunicação de etapas do fluxo usando um subfluxo meu conectado ao whatsApp. (O mais correto seria enviar em algum canal de comunicação, Slack, Teams, Google Chat, etc) \n\n**Fique a vontade para testar, adicione seu numero e o fluxo vai enviar msg no seu whatsApp usando meu usuario**",
+        "height": 384,
+        "width": 576,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        272
+      ],
+      "id": "1cef78ef-9128-458c-8416-9ca727d441d3",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Formata dados de entrada e valida formato",
+        "height": 224,
+        "width": 320,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        400
+      ],
+      "id": "c1f49a79-664e-4256-a2e4-73aaca1ef629",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5526aa1-0bc2-4b32-b4e2-05af22040acd",
+              "name": "number",
+              "value": "5511XXXXXXXXX",
+              "type": "string"
+            },
+            {
+              "id": "9679b0e9-54dd-443b-8843-1765d5eceb8a",
+              "name": "O NUMERO DEVE SER 55 + DDD+ NUMERO",
+              "value": "EXEMPLO 551198527634",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        480
+      ],
+      "id": "8b34af27-e7fa-4ef2-8b8c-788a3033fdca",
+      "name": "SetNumber"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Dados invalidos**\n",
+        "height": 272,
+        "width": 368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        96
+      ],
+      "id": "4aab9ae5-0e15-4797-870e-dbfb8eab2028",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Curso invalidos**\n",
+        "height": 272,
+        "width": 384,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        736
+      ],
+      "id": "09b26ce5-8bb6-4ad4-b250-d89b948e322a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "### Define rotas baseado no curso e consulta se exite um aluno já registrado com aquele email",
+        "height": 400,
+        "width": 576,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        432
+      ],
+      "id": "b851a151-828e-4d0d-aa30-18f7029d4595",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Erro na consulta**\n",
+        "height": 272,
+        "width": 368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        672,
+        448
+      ],
+      "id": "3e9ac7a5-8bcc-4b49-953d-3119b43b3d94",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Email já matriculado**\n",
+        "height": 256,
+        "width": 368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        448
+      ],
+      "id": "6e31e771-bcf1-4377-8b9a-707f96d66b14",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "### Registra matricula",
+        "height": 192,
+        "width": 288,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        240
+      ],
+      "id": "e3182829-877c-47cb-9f38-ee0d90f006ec",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "### Registra matricula",
+        "height": 208,
+        "width": 288,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        784
+      ],
+      "id": "11be7119-3968-4f29-8ba8-241f69cf474d",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Erro ao registra matricula**\n",
+        "height": 240,
+        "width": 368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        464
+      ],
+      "id": "17345f22-fb13-4c0b-b062-ea4e32eb4368",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Email",
+        "height": 240,
+        "width": 496,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        528
+      ],
+      "id": "e1b2a108-67bb-47c5-b5c9-1082b31f2e3a",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://azzas-official.com.br/webhook/2f80e31e-f97b-44fe-9419-afceddca98a6",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\":\"Dados inserido com sucesso- {{$now.toString()}}\",\n\"number\":\"{{ $('SetNumber').first().json.number }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2240,
+        576
+      ],
+      "id": "7d5567c3-3f61-4b62-8c27-961482b8b64c",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Erro ao enviar email**\n",
+        "height": 272,
+        "width": 368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        640
+      ],
+      "id": "8658e23e-c10c-474e-8f33-d98a8dec50ca",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "### MSG de monitoramento + Response webhook\n\n**Sucesso ao enviar email**\n",
+        "height": 272,
+        "width": 368,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        352
+      ],
+      "id": "89754729-1466-4697-91a7-9818c0eff406",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## Email real\n\n### Adicionei também uma requsição de envio de email. \n### Caso queira testar envie um dado com email valido e você recebera um email meu dizendo que a matricula foi um sucesso\n\n",
+        "height": 400,
+        "width": 368,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        48
+      ],
+      "id": "7a66b713-8403-4710-9645-e15b3299bcf7",
+      "name": "Sticky Note13"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get_Consulta_tech",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get_Consulta_Biz",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SetData_tech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SetData_biz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Consulta_Biz": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Consulta_tech": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SetData_biz": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SetData_tech": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Res_code_error2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook2": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request8": {
+      "main": [
+        [
+          {
+            "node": "Res_code_error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Res_code_conflict": {
+      "main": [
+        []
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request9": {
+      "main": [
+        [
+          {
+            "node": "Res_code_conflict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "SetNumber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SetNumber": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "162a0506-12a0-4035-b00c-3098984dd91c",
+  "meta": {
+    "instanceId": "dc0bcbaed5942825d40eb7dd9dcbb6ab0108046af92a3af9d5e04ea54a24a948"
+  },
+  "id": "L8TmRL0akuqTURxJ",
+  "tags": []
+}
